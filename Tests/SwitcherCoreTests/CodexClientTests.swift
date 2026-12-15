@@ -60,6 +60,19 @@ struct CodexClientTests {
         try fixture.checkCleanedUp()
     }
 
+    @Test func emptyRateLimitsAreUnavailable() async throws {
+        let fixture = try Fixture()
+        try fixture.seedAuth()
+        let client = try fixture.client(script: """
+            \(fixture.handshake)
+            printf '%s\n' '{"id":2,"result":{"rateLimits":{"primary":null,"secondary":null}}}'
+            """)
+
+        await #expect(throws: CodexClientError.invalidResponse) {
+            try await client.usage(home: fixture.root)
+        }
+    }
+
     @Test func cancelledIsolatedUsageSavesRotatedTokensBeforeCleanup() async throws {
         let fixture = try Fixture()
         let original = try fixture.session(token: "stored_token")
