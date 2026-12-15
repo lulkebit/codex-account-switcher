@@ -1,0 +1,17 @@
+auth.json
+auth.lock
+.codex/
+.env
+.env.*
+.swiftpm/
+.build/
+build/
+dist/
+*.app
+*.dmg
+*.xcuserstate
+xcuserdata/
+.DS_Store
+*.p12
+*.mobileprovision
+*.provisionprofile
