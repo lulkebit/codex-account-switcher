@@ -1,9 +1,12 @@
 # Codex account switching on macOS
 
-Research snapshot from 15 December 2026. The reference installation is ChatGPT
-for macOS 26.1209.41427 (bundle ID `com.openai.codex`) with Codex CLI 0.177.4.
-The installed CLI's experimental JSON schema and the corresponding public source
-tag were checked. No live account change was part of this research.
+Research snapshot from 15 December 2026. The reference installations were
+ChatGPT for macOS 26.1209.41427 with Codex CLI 0.177.4 and 26.1212.21740 with
+CLI 0.178.0-alpha.5. Both use the bundle identifier `com.openai.codex`.
+Checks covered the bundled CLI's experimental JSON schema, the corresponding
+public source tags, the local login format and the signed app and CLI paths.
+The app-server handshake was exercised with an empty profile. No live account
+change was part of this research.
 
 ## What the clients support
 
@@ -30,9 +33,11 @@ may be processed under the newly selected account when work resumes.
    describe a desktop restart so the new process picks up the selected sign-in.
    This is the closest match for shared local projects. These third-party reports
    are evidence of feasibility, not an OpenAI compatibility guarantee.
-3. **Native multi-login support.** The [upstream development branch](https://github.com/openai/codex/blob/main/codex-rs/app-server/README.md)
-   describes work on saving a second login. Verify that a released version can
-   actually activate another login before adopting this path.
+3. **Native multi-login support.** The [0.178.0-alpha.5 protocol](https://github.com/openai/codex/blob/rust-v0.178.0-alpha.5/codex-rs/app-server/README.md#saved-accounts-and-workspace-switching-experimental)
+   adds `accountSession/add` but still documents workspace switching within
+   the active login. The switcher refuses files containing linked logins
+   (`other_sessions`) to avoid overwriting them. Verify that a released
+   version can activate another login before adopting this path.
 
 ## Safety and verification
 
