@@ -3,16 +3,17 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleDevelopmentRegion</key>
-    <string>de</string>
+    <string>en</string>
     <key>CFBundleLocalizations</key>
     <array>
-        <string>de</string>
         <string>en</string>
     </array>
     <key>CFBundleExecutable</key>
     <string>CodexAccountSwitcher</string>
     <key>CFBundleIdentifier</key>
     <string>local.codex-account-switcher</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
     <key>CFBundleName</key>
     <string>Codex Account Switcher</string>
     <key>CFBundlePackageType</key>

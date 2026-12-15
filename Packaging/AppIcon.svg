@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="ink" x1="0" y1="0" x2="0.7" y2="1">
+      <stop stop-color="#324560"/>
+      <stop offset="0.56" stop-color="#172538"/>
+      <stop offset="1" stop-color="#0B1423"/>
+    </linearGradient>
+    <linearGradient id="ice" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#E2EEFF"/>
+    </linearGradient>
+    <linearGradient id="mint" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#8CFFDA"/>
+      <stop offset="1" stop-color="#35D6BD"/>
+    </linearGradient>
+    <path id="tile" d="M512 100C695 100 784 100 854 170S924 329 924 512 924 784 854 854 695 924 512 924 240 924 170 854 100 695 100 512 100 240 170 170 329 100 512 100Z"/>
+    <path id="arrow" d="M472 326H648L606 284A34 34 0 0 1 654 236L754 336A34 34 0 0 1 754 384L654 484A34 34 0 0 1 606 436L648 394H472A34 34 0 0 1 472 326Z"/>
+    <path id="profile" d="M327 251A62 62 0 1 1 327 375 62 62 0 1 1 327 251ZM221 460C223 404 276 389 327 389S431 404 433 460C434 475 422 483 407 483H247C232 483 220 475 221 460Z"/>
+  </defs>
+  <use href="#tile" fill="#030815" opacity=".14" transform="translate(0 10)"/>
+  <use href="#tile" fill="url(#ink)" stroke="#42546C" stroke-width="3"/>
+  <g fill="url(#ice)">
+    <use href="#profile"/>
+    <use href="#arrow"/>
+  </g>
+  <g fill="url(#mint)">
+    <use href="#profile" transform="translate(370 290)"/>
+    <use href="#arrow" transform="rotate(180 512 512)"/>
+  </g>
+</svg>

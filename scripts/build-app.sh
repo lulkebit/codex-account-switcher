@@ -16,6 +16,17 @@ APP_PATH="$STAGING_DIR/$APP_NAME"
 mkdir -p "$APP_PATH/Contents/MacOS" "$APP_PATH/Contents/Resources"
 cp "$BIN_DIR/CodexAccountSwitcher" "$APP_PATH/Contents/MacOS/CodexAccountSwitcher"
 cp Packaging/Info.plist "$APP_PATH/Contents/Info.plist"
+/usr/bin/sips -s format png Packaging/AppIcon.svg --out "$STAGING_DIR/AppIcon.png" >/dev/null
+ICONSET="$STAGING_DIR/AppIcon.iconset"
+mkdir -p "$ICONSET"
+for size in 16 32 128 256 512; do
+    /usr/bin/sips -z "$size" "$size" "$STAGING_DIR/AppIcon.png" \
+        --out "$ICONSET/icon_${size}x${size}.png" >/dev/null
+    retina=$((size * 2))
+    /usr/bin/sips -z "$retina" "$retina" "$STAGING_DIR/AppIcon.png" \
+        --out "$ICONSET/icon_${size}x${size}@2x.png" >/dev/null
+done
+/usr/bin/iconutil -c icns "$ICONSET" -o "$APP_PATH/Contents/Resources/AppIcon.icns"
 /usr/bin/plutil -lint "$APP_PATH/Contents/Info.plist"
 /usr/bin/codesign --force --sign "${SIGNING_IDENTITY:--}" "$APP_PATH"
 /usr/bin/codesign --verify --deep --strict --verbose=2 "$APP_PATH"
