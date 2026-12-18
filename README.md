@@ -43,6 +43,16 @@ switcher and run
 open "dist/Codex Account Switcher.app" --args --demo
 ```
 
+## Launch at login
+
+Open the switcher from the folder where you plan to keep it, then choose
+**Launch at Login** in the menu bar. A checkmark means the switcher will
+start when you sign in to your Mac. Choose the item again to turn it off.
+
+If macOS asks for approval, allow Codex Account Switcher under **Login Items**
+in System Settings. Reopen the menu to see the updated status. Only the
+switcher starts at login. Your active Codex account stays the same.
+
 ## First switch
 
 1. Sign in to Codex in the ChatGPT desktop app and finish any running tasks.

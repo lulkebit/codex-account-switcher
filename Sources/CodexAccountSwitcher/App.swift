@@ -1,5 +1,6 @@
 import AppKit
 import Foundation
+import ServiceManagement
 import SwitcherCore
 
 @main
@@ -19,6 +20,8 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let demo: Bool
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     private let menu = NSMenu()
+    private let launchAtLogin: LaunchAtLogin?
+    private lazy var launchAtLoginItem = actionItem("Launch at Login", #selector(toggleLaunchAtLogin))
     private var switcher: Switcher?
     private var installation: Installation?
     private var home: URL?
@@ -31,6 +34,7 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     init(demo: Bool) {
         self.demo = demo
+        launchAtLogin = demo ? nil : LaunchAtLogin(service: SMAppService.mainApp)
         super.init()
     }
 
@@ -92,7 +96,9 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func menuNeedsUpdate(_ menu: NSMenu) {
-        guard menu === self.menu, !demo, !busy, let home else { return }
+        guard menu === self.menu, !demo else { return }
+        updateLaunchAtLoginItem()
+        guard !busy, let home else { return }
         let currentGeneration = generation
         Task { @MainActor in
             let activeID = await Task.detached {
@@ -200,6 +206,8 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         addDisabled("Switching restarts ChatGPT", to: menu)
         if usageTask != nil { addDisabled("Refreshing usage…", to: menu) }
         if busy { addDisabled("Working…", to: menu) }
+        launchAtLoginItem.isEnabled = launchAtLogin != nil
+        menu.addItem(launchAtLoginItem)
         addAction("Quit", #selector(quitApp), enabled: !busy)
         let font = NSFont.menuFont(ofSize: 11)
         let widest = subtitles.map {
@@ -368,6 +376,27 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }, verify: false)
     }
 
+    private func updateLaunchAtLoginItem() {
+        guard let status = launchAtLogin?.status else { return }
+        launchAtLoginItem.title = status == .requiresApproval
+            ? "Approve Launch at Login in System Settings…"
+            : "Launch at Login"
+        launchAtLoginItem.state = status == .enabled ? .on : .off
+    }
+
+    @objc private func toggleLaunchAtLogin() {
+        guard let launchAtLogin else { return }
+        do {
+            if try launchAtLogin.toggle() {
+                SMAppService.openSystemSettingsLoginItems()
+            }
+        } catch {
+            showWarning("Could not change Launch at Login",
+                        message: "Check Login Items in System Settings → General. If Codex Account Switcher is outside your Applications folder, move it there and reopen it.")
+        }
+        updateLaunchAtLoginItem()
+    }
+
     @objc private func quitApp() {
         busy = true
         let previousUsage = usageTask
@@ -397,9 +426,13 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
             message = switchMessage(error)
         }
         guard !message.isEmpty else { return }
+        showWarning("Operation failed", message: message)
+    }
+
+    private func showWarning(_ title: String, message: String) {
         let alert = NSAlert()
         alert.alertStyle = .warning
-        alert.messageText = "Operation failed"
+        alert.messageText = title
         alert.informativeText = message
         alert.addButton(withTitle: "OK")
         NSApp.activate()
