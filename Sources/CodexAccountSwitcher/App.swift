@@ -7,11 +7,37 @@ import SwitcherCore
 struct AccountSwitcherApp {
     @MainActor
     static func main() {
+        switch Array(CommandLine.arguments.dropFirst()) {
+        case ["--launch-at-login-status"]:
+            print(SMAppService.mainApp.status.diagnosticName)
+            return
+        case ["--enable-launch-at-login"]:
+            let item = LaunchAtLogin(service: SMAppService.mainApp)
+            do {
+                let status = try item.enable()
+                print(status.diagnosticName)
+                if status == .requiresApproval {
+                    fail("Approve Codex Account Switcher in System Settings → General → Login Items.")
+                }
+            } catch {
+                print(item.status.diagnosticName)
+                fail(LaunchAtLogin.errorMessage(for: error))
+            }
+            return
+        default:
+            break
+        }
+
         let app = NSApplication.shared
         let controller = MenuController(demo: CommandLine.arguments.contains("--demo"))
         app.setActivationPolicy(.accessory)
         app.delegate = controller
         withExtendedLifetime(controller) { app.run() }
+    }
+
+    private static func fail(_ message: String) -> Never {
+        FileHandle.standardError.write(Data((message + "\n").utf8))
+        exit(EXIT_FAILURE)
     }
 }
 
@@ -391,10 +417,22 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 SMAppService.openSystemSettingsLoginItems()
             }
         } catch {
-            showWarning("Could not change Launch at Login",
-                        message: "Check Login Items in System Settings → General. If Codex Account Switcher is outside your Applications folder, move it there and reopen it.")
+            showLaunchAtLoginError(error)
         }
         updateLaunchAtLoginItem()
+    }
+
+    private func showLaunchAtLoginError(_ error: any Error) {
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = "Could not change Launch at Login"
+        alert.informativeText = LaunchAtLogin.errorMessage(for: error)
+        alert.addButton(withTitle: "Open Login Items")
+        alert.addButton(withTitle: "Cancel")
+        NSApp.activate()
+        if alert.runModal() == .alertFirstButtonReturn {
+            SMAppService.openSystemSettingsLoginItems()
+        }
     }
 
     @objc private func quitApp() {

@@ -53,6 +53,18 @@ If macOS asks for approval, allow Codex Account Switcher under **Login Items**
 in System Settings. Reopen the menu to see the updated status. Only the
 switcher starts at login. Your active Codex account stays the same.
 
+To check the registration from Terminal, run
+
+```sh
+switcher="/Applications/Codex Account Switcher.app/Contents/MacOS/CodexAccountSwitcher"
+"$switcher" --launch-at-login-status
+```
+
+Use `"$switcher" --enable-launch-at-login` to enable it. This leaves an
+existing registration in place and exits with a nonzero status if macOS
+requires approval or registration fails. Both commands exit before loading
+accounts.
+
 ## First switch
 
 1. Sign in to Codex in the ChatGPT desktop app and finish any running tasks.

@@ -2,6 +2,8 @@ import ServiceManagement
 import Testing
 @testable import CodexAccountSwitcher
 
+private let unregisteredStatuses: [SMAppService.Status] = [.notRegistered, .notFound]
+
 @MainActor
 private final class FakeLoginItem: LoginItemService {
     enum Call { case register, unregister }
@@ -27,20 +29,39 @@ private final class FakeLoginItem: LoginItemService {
 
 @MainActor
 struct LaunchAtLoginTests {
-    @Test func togglesRegistrationWithoutOpeningSettings() throws {
+    @Test(arguments: [SMAppService.Status.enabled, .requiresApproval])
+    func enablePreservesExistingRegistration(status: SMAppService.Status) throws {
         let service = FakeLoginItem()
+        service.status = status
         let item = LaunchAtLogin(service: service)
-        #expect(item.status == .notRegistered)
+        #expect(try item.enable() == status)
+        #expect(service.calls.isEmpty)
+    }
+
+    @Test(arguments: unregisteredStatuses, [false, true])
+    func togglesRegistrationWithoutOpeningSettings(
+        initialStatus: SMAppService.Status, registrationThrows: Bool
+    ) throws {
+        let service = FakeLoginItem()
+        service.status = initialStatus
+        service.shouldFail = registrationThrows
+        let item = LaunchAtLogin(service: service)
+        #expect(item.status == initialStatus)
         #expect(try item.toggle() == false)
         #expect(item.status == .enabled)
+
+        service.shouldFail = false
         #expect(try item.toggle() == false)
         #expect(item.status == .notRegistered)
         #expect(service.calls == [.register, .unregister])
     }
 
-    @Test(arguments: [false, true])
-    func requestsApprovalAndReflectsExternalChanges(registrationThrows: Bool) throws {
+    @Test(arguments: unregisteredStatuses, [false, true])
+    func requestsApprovalAndReflectsExternalChanges(
+        initialStatus: SMAppService.Status, registrationThrows: Bool
+    ) throws {
         let service = FakeLoginItem()
+        service.status = initialStatus
         service.statusAfterRegister = .requiresApproval
         service.shouldFail = registrationThrows
         let item = LaunchAtLogin(service: service)
@@ -53,13 +74,15 @@ struct LaunchAtLoginTests {
         #expect(item.status == .enabled)
     }
 
-    @Test func propagatesServiceErrorsWithoutChangingState() {
+    @Test(arguments: unregisteredStatuses)
+    func propagatesServiceErrorsWithoutChangingState(initialStatus: SMAppService.Status) {
         let service = FakeLoginItem()
-        service.statusAfterRegister = .notRegistered
+        service.status = initialStatus
+        service.statusAfterRegister = initialStatus
         service.shouldFail = true
         let item = LaunchAtLogin(service: service)
         #expect(throws: FakeLoginItem.Failure.self) { try item.toggle() }
-        #expect(item.status == .notRegistered)
+        #expect(item.status == initialStatus)
 
         service.status = .enabled
         #expect(throws: FakeLoginItem.Failure.self) { try item.toggle() }
@@ -67,17 +90,14 @@ struct LaunchAtLoginTests {
         #expect(service.calls == [.register, .unregister])
     }
 
-    @Test func rejectsMissingItemAndIneffectiveRegistration() {
+    @Test(arguments: unregisteredStatuses)
+    func rejectsIneffectiveRegistration(initialStatus: SMAppService.Status) {
         let service = FakeLoginItem()
+        service.status = initialStatus
+        service.statusAfterRegister = initialStatus
         let item = LaunchAtLogin(service: service)
-        service.status = .notFound
         #expect(throws: (any Error).self) { try item.toggle() }
-        #expect(service.calls.isEmpty)
-
-        service.status = .notRegistered
-        service.statusAfterRegister = .notRegistered
-        #expect(throws: (any Error).self) { try item.toggle() }
-        #expect(item.status == .notRegistered)
+        #expect(item.status == initialStatus)
         #expect(service.calls == [.register])
     }
 }

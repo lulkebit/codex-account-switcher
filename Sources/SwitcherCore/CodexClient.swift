@@ -136,7 +136,7 @@ public struct CodexClient: Sendable {
         do {
             try await wire.send([
                 "id": 1, "method": "initialize",
-                "params": ["clientInfo": ["name": "codex_account_switcher", "version": "0.2.0"]]
+                "params": ["clientInfo": ["name": "codex_account_switcher", "version": "0.2.1"]]
             ])
             _ = try await wire.response(id: 1)
             try await wire.send(["method": "initialized"])
